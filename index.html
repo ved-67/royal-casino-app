@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101014" />
+  <meta name="description" content="Royal Casino — social casino games with free virtual credits." />
+  <title>Royal Casino — Social Play</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Royal Casino home"><span class="brand-mark">♛</span> ROYAL <b>CASINO</b></a>
+      <div class="top-actions"><span id="credit-count" class="credit-pill">◎ <span>—</span> credits</span><button id="logout-btn" class="button button-quiet hidden">Log out</button></div>
+    </header>
+    <main>
+      <section id="auth-view" class="auth-layout">
+        <div class="hero-copy"><p class="eyebrow">THE SOCIAL GAME ROOM</p><h1>Play for the <em>thrill.</em><br>Stay for the fun.</h1><p class="muted">A social casino experience using free virtual credits only. Credits have no cash value and cannot be bought, transferred or redeemed.</p></div>
+        <div class="panel auth-panel">
+          <div class="tab-row"><button class="tab active" data-auth-mode="login">Log in</button><button class="tab" data-auth-mode="signup">Create account</button></div>
+          <form id="auth-form"><label>Email<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></label><button class="button button-primary full" type="submit" id="auth-submit">Log in</button><p id="auth-message" class="form-message" aria-live="polite"></p></form>
+        </div>
+      </section>
+      <section id="lobby-view" class="hidden">
+        <div class="welcome-row"><div><p class="eyebrow">WELCOME TO THE TABLE</p><h1>Choose your game</h1><p class="muted">Virtual credits only · No cash prizes or redemption</p></div><div class="wallet-card"><span>YOUR BALANCE</span><strong id="wallet-balance">—</strong><small>virtual credits</small></div></div>
+        <div class="game-grid">
+          <article class="game-card"><div class="game-art roulette-art">🎡</div><div class="game-info"><div><h2>Roulette</h2><p>Spin the wheel and see what lands.</p></div><button class="button button-primary play-btn" data-game="roulette">Play</button></div></article>
+          <article class="game-card"><div class="game-art slots-art">🎰</div><div class="game-info"><div><h2>Lucky Slots</h2><p>Three reels, one random result.</p></div><button class="button button-primary play-btn" data-game="slots">Play</button></div></article>
+          <article class="game-card"><div class="game-art cards-art">🂡</div><div class="game-info"><div><h2>Card Draw</h2><p>Draw a card for a simple score.</p></div><button class="button button-primary play-btn" data-game="cards">Play</button></div></article>
+        </div>
+        <section class="panel game-panel"><div class="section-heading"><div><p class="eyebrow">GAME TABLE</p><h2 id="game-title">Select a game</h2></div><span class="live-tag">● SOCIAL PLAY</span></div><div id="game-stage" class="game-stage"><div class="empty-game">Choose a game above to begin.</div></div><div class="game-controls"><label>Play amount <select id="play-amount"><option value="10">10 credits</option><option value="25">25 credits</option><option value="50">50 credits</option><option value="100">100 credits</option></select></label><button id="play-now" class="button button-primary" disabled>Play round</button></div><p id="game-message" class="form-message" aria-live="polite"></p></section>
+        <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Recent games</h2></div><button id="refresh-history" class="button button-quiet">Refresh</button></div><div id="history-list" class="history-list"><p class="muted">Sign in to view your game history.</p></div></section>
+        <section id="admin-panel" class="panel hidden"><div class="section-heading"><div><p class="eyebrow">CONTROL ROOM</p><h2>Admin overview</h2></div><span class="live-tag">ADMIN</span></div><div id="admin-content" class="history-list">Loading…</div></section>
+      </section>
+    </main>
+    <footer>ROYAL CASINO · SOCIAL ENTERTAINMENT · VIRTUAL CREDITS HAVE NO REAL-WORLD VALUE</footer>
+  </div>
+  <script type="module" src="/src/js/app.js"></script>
+</body>
+</html>
