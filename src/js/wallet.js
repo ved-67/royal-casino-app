@@ -1,0 +1,3 @@
+import { supabase } from './supabase.js';
+export async function getWallet(){const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error('Please log in.');const {data,error}=await supabase.from('wallets').select('balance').eq('user_id',user.id).single();if(error)throw error;return data.balance;}
+export async function getHistory(){const {data:{user}}=await supabase.auth.getUser();if(!user)return [];const {data,error}=await supabase.from('game_history').select('id,game_type,stake,payout,net_change,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(12);if(error)throw error;return data||[];}
