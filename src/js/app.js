@@ -1,0 +1,23 @@
+import { supabase, isSupabaseConfigured } from './supabase.js';
+import { signIn,signUp,signOut,getSession } from './auth.js';
+import { getWallet,getHistory } from './wallet.js';
+import { playGame } from './games.js';
+import { loadAdminOverview } from './admin.js';
+import '../css/style.css';
+const $=id=>document.getElementById(id);
+let authMode='login', selectedGame=null, session=null;
+function message(id,text){$(id).textContent=text||'';}
+function show(id,yes){$(id).classList.toggle('hidden',!yes);}
+function format(n){return Number(n||0).toLocaleString('en-IN');}
+document.querySelectorAll('[data-auth-mode]').forEach(btn=>btn.addEventListener('click',()=>{authMode=btn.dataset.authMode;document.querySelectorAll('[data-auth-mode]').forEach(b=>b.classList.toggle('active',b===btn));$('auth-submit').textContent=authMode==='login'?'Log in':'Create account';$('password').autocomplete=authMode==='login'?'current-password':'new-password';message('auth-message','');}));
+$('auth-form').addEventListener('submit',async e=>{e.preventDefault();$('auth-submit').disabled=true;message('auth-message','Please wait…');try{const email=$('email').value.trim(),password=$('password').value;const result=authMode==='login'?await signIn(email,password):await signUp(email,password);if(authMode==='signup'&&!result.session){message('auth-message','Check your email to confirm your account, then log in.');return;}await refresh();}catch(err){message('auth-message',err.message);}finally{$('auth-submit').disabled=false;}});
+$('logout-btn').addEventListener('click',async()=>{await signOut();session=null;show('auth-view',true);show('lobby-view',false);show('logout-btn',false);});
+document.querySelectorAll('.play-btn').forEach(btn=>btn.addEventListener('click',()=>{selectedGame=btn.dataset.game;$('game-title').textContent=({roulette:'Roulette',slots:'Lucky Slots',cards:'Card Draw'})[selectedGame];$('game-stage').innerHTML='<div class="empty-game">Ready when you are. Choose a virtual-credit amount and play a round.</div>';$('play-now').disabled=false;message('game-message','');}));
+$('play-now').addEventListener('click',async()=>{if(!selectedGame)return;$('play-now').disabled=true;message('game-message','Playing…');try{const result=await playGame(selectedGame,Number($('play-amount').value));$('game-stage').innerHTML='<div><div class="game-result">'+(result.display_result||'Round complete')+'</div><p>'+ (result.outcome||'Result recorded') +'</p><p class="muted">Net change: '+(result.net_change>=0?'+':'')+format(result.net_change)+' virtual credits</p></div>';message('game-message','Round completed. Credits are for entertainment only.');await refreshWallet();await refreshHistory();}catch(err){message('game-message',err.message);}finally{$('play-now').disabled=false;}});
+$('refresh-history').addEventListener('click',refreshHistory);
+async function refreshWallet(){const balance=await getWallet();$('wallet-balance').textContent=format(balance);$('credit-count').querySelector('span').textContent=format(balance);}
+async function refreshHistory(){const rows=await getHistory();$('history-list').innerHTML=rows.length?rows.map(r=>'<div class="history-item"><span>'+r.game_type+' · '+new Date(r.created_at).toLocaleString()+'</span><span class="'+(r.net_change>=0?'positive':'negative')+'">'+(r.net_change>=0?'+':'')+format(r.net_change)+'</span></div>').join(''):'<p class="muted">No games played yet.</p>';}
+async function refreshAdmin(){try{const data=await loadAdminOverview();if(!data)return;show('admin-panel',true);$('admin-content').innerHTML='<h3>Recent users ('+data.users.length+')</h3>'+data.users.map(u=>'<div class="history-item"><span>'+ (u.email||u.id) +'</span><span>'+new Date(u.created_at).toLocaleDateString()+'</span></div>').join('')+'<h3>Recent game rounds</h3>'+data.games.map(g=>'<div class="history-item"><span>'+g.game_type+' · '+g.stake+' credits</span><span>'+g.payout+' payout</span></div>').join('');}catch(err){$('admin-content').textContent=err.message;}}
+async function refresh(){session=await getSession();show('auth-view',!session);show('lobby-view',!!session);show('logout-btn',!!session);if(session){await refreshWallet();await refreshHistory();await refreshAdmin();}}
+if(!isSupabaseConfigured){message('auth-message','Setup needed: create a Supabase project, run supabase/schema.sql, then add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.');}
+else{refresh().catch(err=>message('auth-message',err.message));supabase.auth.onAuthStateChange(()=>{refresh().catch(console.error);});}
