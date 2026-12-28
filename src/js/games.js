@@ -1,0 +1,2 @@
+import { supabase } from './supabase.js';
+export async function playGame(gameType,stake){if(!supabase)throw new Error('Supabase is not configured.');if(!['roulette','slots','cards'].includes(gameType))throw new Error('Unknown game.');if(!Number.isInteger(stake)||stake<1||stake>100)throw new Error('Choose between 1 and 100 virtual credits.');const {data,error}=await supabase.rpc('play_social_game',{p_game_type:gameType,p_stake:stake});if(error)throw error;return data;}
