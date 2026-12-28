@@ -62,24 +62,33 @@ alter table public.game_history enable row level security;
 alter table public.credit_transactions enable row level security;
 alter table public.admin_logs enable row level security;
 
+create or replace function public.is_admin_user()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists(select 1 from public.profiles where id = auth.uid() and is_admin = true);
+$;
+revoke all on function public.is_admin_user() from public;
+grant execute on function public.is_admin_user() to authenticated;
+
 create policy "Users read own profile; admins read all"
 on public.profiles for select to authenticated
-using (id = auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.is_admin));
-create policy "Users update own basic profile"
-on public.profiles for update to authenticated
-using (id=auth.uid()) with check (id=auth.uid() and is_admin = (select p.is_admin from public.profiles p where p.id=auth.uid()));
+using (id = auth.uid() or public.is_admin_user());
 create policy "Users read own wallet; admins read all"
 on public.wallets for select to authenticated
-using (user_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.is_admin));
+using (user_id=auth.uid() or public.is_admin_user());
 create policy "Users read own game history; admins read all"
 on public.game_history for select to authenticated
-using (user_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.is_admin));
+using (user_id=auth.uid() or public.is_admin_user());
 create policy "Users read own credit ledger; admins read all"
 on public.credit_transactions for select to authenticated
-using (user_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.is_admin));
+using (user_id=auth.uid() or public.is_admin_user());
 create policy "Admins read admin logs"
 on public.admin_logs for select to authenticated
-using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.is_admin));
+using (public.is_admin_user());
 
 create or replace function public.play_social_game(p_game_type text,p_stake integer)
 returns jsonb language plpgsql security definer set search_path = public
@@ -125,7 +134,7 @@ $$;
 revoke all on function public.play_social_game(text,integer) from public;
 grant execute on function public.play_social_game(text,integer) to authenticated;
 
-grant select,update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
 grant select on public.wallets,public.game_history,public.credit_transactions,public.admin_logs to authenticated;
 -- Do not grant client-side insert/update/delete access to wallet or game records.
 -- To grant admin access, run manually in SQL Editor after verifying your own auth user:
